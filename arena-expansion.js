@@ -26,7 +26,8 @@ faction:{name:'Общий язык',en:'Common Tongue',icon:'◈',kind:'word',co
 teamAtk:{name:'Хор слов',en:'Chorus of Words',icon:'♪',kind:'grammar',cost:2,desc:'Вся команда получает +1 атаки.'},
 teamHp:{name:'Нить поддержки',en:'Thread of Aid',icon:'∞',kind:'word',cost:2,desc:'Вся команда получает +1 здоровья.'},
 mentor:{name:'Руна наставника',en:'Mentor Rune',icon:'◇',kind:'grammar',cost:1,desc:'Выбранный герой +1/+1; союзник справа (если есть) +2 атаки.'},
-fortify:{name:'Общее убежище',en:'Shared Shelter',icon:'⌂',kind:'word',cost:1,desc:'Выбранный герой +2 здоровья; другой союзник с самым низким здоровьем +2 здоровья.'}
+fortify:{name:'Общее убежище',en:'Shared Shelter',icon:'⌂',kind:'word',cost:1,desc:'Выбранный герой +2 здоровья; другой союзник с самым низким здоровьем +2 здоровья.'},
+prism:{name:'Призма знаний',en:'Prism of Knowledge',icon:'✧',kind:'mixed',cost:2,desc:'Выбранный герой +3 атаки и +3 здоровья. В случайном задании — грамматика или лексика; типы чередуются.'}
 };
 function arenaExpandInit(){
  Object.assign(AUTO_FACTIONS,ARENA_NEW_FACTIONS);Object.assign(AUTO_UNITS,ARENA_NEW_UNITS);
@@ -36,17 +37,19 @@ function arenaPerks(u){return {ward:Math.min(2,Math.max(0,Number(u.perks?.ward)|
 function arenaPerkText(u){let p=arenaPerks(u),s=[];if(p.ward)s.push('⬡ Щит '+p.ward+' (−'+2*p.ward+' первого урона)');if(p.focus)s.push('➶ Импульс '+p.focus+' (+'+2*p.focus+' к первой атаке)');if(p.regen)s.push('✿ Реген '+p.regen+' (+'+p.regen+' HP перед атакой)');return s}
 function arenaPerkBadges(u){let a=arenaPerkText(u);return a.length?`<div class="arena-perks">${a.map(x=>`<small>${ce(x)}</small>`).join('')}</div>`:''}
 function arenaSpellOffers(m){
- let keys=Object.keys(ARENA_SPELLS);m.spells=courseShuffle(keys.filter(k=>ARENA_SPELLS[k].kind==='grammar')).slice(0,2).concat(courseShuffle(keys.filter(k=>ARENA_SPELLS[k].kind==='word')).slice(0,2));m.spells=courseShuffle(m.spells).map(id=>({id,used:false}));m.spellRound=m.round
+ let keys=Object.keys(ARENA_SPELLS);m.spells=courseShuffle(keys.filter(k=>ARENA_SPELLS[k].kind==='grammar')).slice(0,2).concat(courseShuffle(keys.filter(k=>ARENA_SPELLS[k].kind==='word')).slice(0,2));m.spells=courseShuffle(m.spells.concat('prism')).map(id=>({id,used:false}));m.spellRound=m.round
 }
-function arenaEnsureSpells(m){if(!Array.isArray(m.spells)||m.spellRound!==m.round){arenaSpellOffers(m);save()}}
+function arenaEnsureSpells(m){if(!Array.isArray(m.spells)||m.spellRound!==m.round){arenaSpellOffers(m);save()}else if(!m.spells.some(o=>o.id==='prism')){m.spells.push({id:'prism',used:false});save()}}
+function arenaCanTask(m,kind){return kind==='mixed'?m.grammar.length>0||m.words.length>0:kind==='grammar'?m.grammar.length>0:m.words.length>0}
+function arenaMixedKind(m){if(m.grammar.length&&m.words.length)return m.lastMixedKind==='grammar'?'word':m.lastMixedKind==='word'?'grammar':Math.random()<.5?'grammar':'word';return m.grammar.length?'grammar':m.words.length?'word':null}
 function arenaSpellPanel(m){
  arenaEnsureSpells(m);let u=autoSelected(m),locked=!!m.pending||!!m.feedback;
- return `<div class="auto-panel arena-spell-panel"><div class="auto-line"><h3>✦ Магазин заклинаний</h3><span class="auto-chip">4 на раунд</span></div><p>Выбери персонажа и заклинание. Реши задание на английском: один заряд тренировки и указанная цена в монетах при успехе. Эффект сохраняется до конца кампании. При ошибке монеты не списываются, но попытка и тренировка расходуются.</p>${u?`<small>Цель: <b>${ce(AUTO_UNITS[u.key].name)}</b> · ${ce(AUTO_FACTIONS[AUTO_UNITS[u.key].f].title)}</small>`:'<small>Сначала найми героя.</small>'}<div class="arena-spell-grid">${m.spells.map(o=>{let s=ARENA_SPELLS[o.id];if(!s)return '';let can=!o.used&&u&&!locked&&m.training>0&&m.coins>=s.cost&&(s.kind==='word'?m.words.length:m.grammar.length);return `<button class="arena-spell ${s.kind}" onclick="arenaCastSpell('${o.id}')" ${can?'':'disabled'}><span class="arena-spell-icon">${s.icon}</span><span class="arena-spell-meta">${s.kind==='grammar'?'ГРАММАТИКА':'СЛОВАРЬ'} · ● ${s.cost}</span><b>${ce(s.name)}</b><small>${ce(s.en)}</small><p>${ce(s.desc)}</p><small>${o.used?'✓ Попытка использована':m.coins<s.cost?'Мало монет':m.training===0?'Нет тренировок':'Активировать →'}</small></button>`}).join('')}</div></div>`
+ return `<div class="auto-panel arena-spell-panel"><div class="auto-line"><h3>✦ Магазин заклинаний</h3><span class="auto-chip">5 на раунд</span></div><p>Выбери персонажа и заклинание. Реши задание на английском: один заряд тренировки и указанная цена в монетах при успехе. Эффект сохраняется до конца кампании. При ошибке монеты не списываются, но попытка и тренировка расходуются.</p>${u?`<small>Цель: <b>${ce(AUTO_UNITS[u.key].name)}</b> · ${ce(AUTO_FACTIONS[AUTO_UNITS[u.key].f].title)}</small>`:'<small>Сначала найми героя.</small>'}<div class="arena-spell-grid">${m.spells.map(o=>{let s=ARENA_SPELLS[o.id];if(!s)return '';let can=!o.used&&u&&!locked&&m.training>0&&m.coins>=s.cost&&arenaCanTask(m,s.kind);return `<button class="arena-spell ${s.kind}" onclick="arenaCastSpell('${o.id}')" ${can?'':'disabled'}><span class="arena-spell-icon">${s.icon}</span><span class="arena-spell-meta">${s.kind==='mixed'?'СМЕШАННОЕ':s.kind==='grammar'?'ГРАММАТИКА':'СЛОВАРЬ'} · ● ${s.cost}</span><b>${ce(s.name)}</b><small>${ce(s.en)}</small><p>${ce(s.desc)}</p><small>${o.used?'✓ Попытка использована':m.coins<s.cost?'Мало монет':m.training===0?'Нет тренировок':'Активировать →'}</small></button>`}).join('')}</div></div>`
 }
 function arenaCastSpell(id){
  let m=autoMatch(),u=m&&autoSelected(m),s=ARENA_SPELLS[id];if(!autoCanPrep(m)||!u||!s||m.training<1||m.coins<s.cost)return;arenaEnsureSpells(m);
- if(!m.spells.some(o=>o.id===id&&!o.used))return;let q=autoPick(m,s.kind);if(!q){autoNotice='Нет заданий этого типа в выбранном наборе.';autoRender();return}
- m.pending={uid:u.uid,kind:s.kind,q,spell:id};autoNotice='';autoPersistRender();document.getElementById('auto-task')?.scrollIntoView?.({block:'nearest',behavior:'smooth'})
+ if(!m.spells.some(o=>o.id===id&&!o.used))return;autoEnsureRulePool(m);let kind=s.kind==='mixed'?arenaMixedKind(m):s.kind,q=kind&&autoPick(m,kind);if(!q){autoNotice='Нет заданий этого типа в выбранном наборе.';autoRender();return}
+ if(s.kind==='mixed'){m.lastMixedKind=kind;if(kind==='word'&&q.options.length)q.typed=false}m.pending={uid:u.uid,kind,q,spell:id};autoNotice='';autoPersistRender();document.getElementById('auto-task')?.scrollIntoView?.({block:'nearest',behavior:'smooth'})
 }
 function arenaConsumeSpell(m,p,ok){let s=ARENA_SPELLS[p.spell];if(!s)return;let o=m.spells?.find(x=>x.id===p.spell);if(o)o.used=true;if(ok){m.coins-=s.cost;m.spellsCast=(Number(m.spellsCast)||0)+1}}
 function arenaApplySpell(m,u,id){
@@ -55,6 +58,7 @@ function arenaApplySpell(m,u,id){
  if(id==='vital')buff(u,0,4);
  else if(id==='blade')buff(u,4,0);
  else if(id==='balance')buff(u,2,2);
+ else if(id==='prism')buff(u,3,3);
  else if(['ward','focus','regen'].includes(id)){let p=arenaPerks(u);if(p[id]<2){p[id]++;u.perks=p;effect=arenaPerkText(u).join(' · ')}else{buff(u,id==='focus'?2:0,id==='focus'?0:2);effect='Максимальный уровень эффекта уже достигнут: применён бонус характеристик.'}}
  else if(id==='neighbor'){let list=[m.team[i-1],u,m.team[i+1]].filter(Boolean);list.forEach(v=>buff(v,1,1));effect='Усилено героев: '+list.length}
  else if(id==='faction'){buff(u,1,1);let list=m.team.filter(v=>v!==u&&AUTO_UNITS[v.key].f===AUTO_UNITS[u.key].f);list.forEach(v=>buff(v,0,2));effect='Кроме выбранного героя усилено союзников фракции: '+list.length}
@@ -95,4 +99,10 @@ function arenaNewPortrait(key){
  sol:'<path d="M16 85 30 53 70 53 84 85Z" fill="#a15f6c"/><circle cx="50" cy="37" r="27" fill="#e7a46f" stroke="#fff0ba" stroke-width="2"/><path d="M50 0v12M50 62v13M13 37h10m54 0h10M25 12l8 9m34 34 8 9M75 12l-8 9M33 55l-8 9" stroke="#ffdf9a" stroke-width="3"/><path d="M35 26h30l-4 24-11 8-11-8Z" fill="#67435b"/><path d="M40 37h7m6 0h7" stroke="#ffedb5" stroke-width="3"/>'
  };
  return `<svg class="auto-portrait" viewBox="0 0 100 88" aria-hidden="true"><rect width="100" height="88" rx="10" fill="#142036"/><circle cx="50" cy="40" r="35" fill="${f.color}" opacity=".12"/><circle cx="50" cy="40" r="30" stroke="${f.color}" opacity=".27" fill="none" stroke-dasharray="2 4"/>${parts[key]}</svg>`
+}
+
+function arenaRuleQuestionHtml(m,p,q,c){
+ let chosen=q.choice,canSwitch=q.gap,modeHtml=canSwitch?`<div class="course-row"><button class="${q.typed?'':'active'}" onclick="autoMode(false)">Варианты</button><button class="${q.typed?'active':''}" onclick="autoMode(true)">Клавиатура</button></div>`:'';
+ let inputs=q.typed?`<label for="auto-answer">Впиши недостающее слово или выражение</label><input id="auto-answer" maxlength="160" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Ответ" value="${ce(q.input)}" oninput="autoInput(this.value)">`:`<div class="choices" role="group" aria-label="Варианты ответа">${q.options.map((opt,i)=>`<button class="${chosen===i?'active':''}" aria-pressed="${chosen===i}" onclick="autoChoice(${i})">${ce(opt)}</button>`).join('')}</div>`;
+ return `<section class="card auto-question" id="auto-task"><div class="auto-question-kicker">ТРЕНИРОВКА · ${ce(c.name)} · ${arenaSpellTaskTitle(p)}</div><h2>${q.gap?'Заполни пропуск':'Выбери верный вариант'}</h2><div class="arena-rule"><span class="auto-eyebrow">ПРАВИЛО · ${ce(m.level)}</span><h3>${ce(q.title)}</h3><p>${ce(q.rule)}</p></div><div class="arena-rule-task"><span class="auto-eyebrow">ЗАДАНИЕ</span><h3>${ce(q.prompt)}</h3></div>${modeHtml}${inputs}${q.hint?`<p class="game-hint">Пример правила: ${ce(q.lessonExample||q.explain)}</p>`:''}${autoNotice?`<p class="bad" role="status">${ce(autoNotice)}</p>`:''}<div class="course-row"><button class="primary" onclick="autoSubmit()">Проверить и усилить ✦</button><button onclick="autoClear()">Сбросить</button><button onclick="autoHint()" ${q.hint?'disabled':''}>💡 Пример</button><button onclick="autoSubmit(true)">Пропустить</button></div><small>Примени показанное правило. После ответа увидишь разбор.</small></section>`
 }
