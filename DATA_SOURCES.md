@@ -118,3 +118,39 @@ SOFTWARE.
 - [Simon Super Rabbit — A day with Simon](https://www.youtube.com/watch?v=Ilke85A9cnM)
 - [Daniel Tiger's Neighborhood](https://pbskids.org/videos/playlist/daniel-tiger/1243391)
 - [Bluey](https://www.bluey.tv/watch/)
+
+
+## V17 — иллюстрации словаря
+
+Индекс готовых изображений и пиктограмм сопоставлен с английскими словами. Изображения не модифицированы и загружаются по закреплённым ссылкам на исходные коллекции при наличии интернета; если совпадения или сети нет, отображается подписанная визуальная ассоциация с контекстом слова. Изображение может отражать только одно значение многозначного слова. Словарные определения, переводы, произношение и примеры остаются из прежней базы.
+
+- [Vocabulary Flashcard Dataset](https://github.com/dnizfor/vocabulary-flashcard-dataset/tree/eae41b7c6cd85da0ca4171ce79eb115971b533de), Dnizfor (2026), MIT. Автор набора сообщает об AI-генерации иллюстраций. В English Lab импортирован только индекс слова, части речи, уровня и пути изображения; готовые WebP используются без изменений. Исключён общий placeholder, не соответствующий отдельным словам.
+- [OpenMoji](https://openmoji.org/), OpenMoji contributors — [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). [Версия исходников](https://github.com/hfg-gmuend/openmoji/tree/2038866215b0d8217cc3f62e595ddef88edf9656). Иконки без изменений; совпавшие имена и однозначные ключевые теги; совпадение по тегу подписывается как ассоциация.
+- [Mulberry Symbols](https://github.com/mulberrysymbols/mulberry-symbols/tree/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf), Steve Lee and contributors — [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Оригинальные SVG без изменений. Индекс точных соответствий имени файла с учётом отметок глагольного инфинитива и вариантов.
+- 3 599 из 7 333 исходных слов имеют совпадение с одной или более коллекциями. Для остальных, в том числе абстрактных и собственных слов, показана контекстная карточка-ассоциация вместо неподходящего случайного изображения.
+
+### MIT notice for Vocabulary Flashcard Dataset
+
+```text
+MIT License
+
+Copyright (c) 2026 Dnizfor
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
