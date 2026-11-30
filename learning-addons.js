@@ -265,3 +265,282 @@ function installVideoLab(packs, sheet){
   Object.assign(window,{vpOpen,vpClose,vpMode,vpSetRule,vpWordMode,vpAnswer,vpReset,vpAddPhrase,vpCheckOwn,vpRetryOwn,vpGoRule,vpAddWord,vpSpeakWord,vpSaveWord,vpSpeakTheme,vpSaveTheme,vpFlash,vpFlashRate,vpSpeakPron,vpMarkPron,vpRecord,vpStopRecording,vpSheetOpen,vpToggleVerified});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>installVideoLab(VIDEO_LAB_PACKS,VIDEO_LAB_CARTOONS),{once:true});else installVideoLab(VIDEO_LAB_PACKS,VIDEO_LAB_CARTOONS);
+
+
+// v14: Lumo — original virtual study companion and turn-based English RPG.
+function installPetLab(){
+ if(typeof COURSE==='undefined'||typeof playDraw!=='function')return;
+ const petCss=document.createElement('style');petCss.textContent="\n.pet-entry{display:grid;grid-template-columns:108px minmax(0,1fr);gap:15px;align-items:center;background:linear-gradient(140deg,#f6e7ff,#f0f3ff 48%,#fff6dd);border:1px solid #ddd0f3}.pet-entry h2{margin:5px 0;font-size:1.36rem}.pet-entry p{margin:7px 0 12px;line-height:1.52}.pet-entry-art{border-radius:22px;background:radial-gradient(#fffada,#dfc7f8);padding:7px}.pet-entry-art svg{width:100%;display:block}\n.pet-shell{--pet-dark:#302b50;--pet-purple:#746cb5;--pet-bg:#1f2039;--pet-ink:#f5edff;max-width:960px;margin:0 auto;color:var(--pet-ink);background:linear-gradient(155deg,#33294e,#25283f 50%,#1d2136);border:1px solid #d4c3ee;border-radius:23px;padding:16px;box-shadow:0 8px 30px #28204735}.pet-shell h2,.pet-shell h3{color:#fff5e8}.pet-shell h3{margin:6px 0 12px;line-height:1.3;font-size:1.15rem}.pet-shell p{line-height:1.55;overflow-wrap:anywhere;color:#e4dff0}.pet-shell small{color:#c0b8d9;line-height:1.45;display:block}.pet-shell button{border:1px solid #776c9d;background:#474160;color:#f7f0ff;border-radius:11px;padding:10px 12px;line-height:1.3;overflow-wrap:anywhere;white-space:normal;transition:background .16s,transform .16s;font-weight:650}.pet-shell button:disabled{opacity:.48;cursor:not-allowed}.pet-shell button:not(:disabled):hover{background:#5b507e}.pet-shell button:focus-visible{outline:2px solid #f4da8f;outline-offset:2px}.pet-shell button.pet-primary{border:1px solid #f4dfa4;background:linear-gradient(135deg,#f4d58e,#d7b7ff);color:#352948;font-weight:850}.pet-shell button.pet-primary:not(:disabled):hover{background:#f5dda7}.pet-shell button.pet-quiet,.pet-shell button.pet-small{background:#352e4b;border-color:#776c9a;font-size:.78rem;padding:7px 10px}.pet-shell select{background:#f7efff;color:#26223b;border-color:#a99bcf}\n.pet-top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:12px}.pet-top h2{margin:4px 0 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:1.65rem;overflow-wrap:anywhere}.pet-top h2 span{font-size:.78rem;color:#261d3b;background:#e5c5f9;padding:4px 7px;border-radius:6px;white-space:nowrap}.pet-kicker{font-size:.68rem;letter-spacing:.14em;font-weight:850;color:#d9bcee}.pet-top .pet-kicker{margin-top:9px}.pet-wallet{padding:10px 12px;border-radius:12px;background:#44344e;border:1px solid #b78b9a;text-align:right;flex:none}.pet-wallet b{color:#ffdc8e;font-size:1.27rem}.pet-wallet small{font-size:.67rem;margin-top:3px}.pet-xp{padding:10px 12px;border:1px solid #6e608c;border-radius:11px;background:#312b47;margin-bottom:10px}.pet-xp>div:first-child,.pet-stat>div:first-child,.pet-hp>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.79rem;margin-bottom:6px}.pet-xp b{color:#f7d9a4}.pet-track{height:9px;background:#211f37;border-radius:15px;overflow:hidden;border:1px solid #706488}.pet-track>span{display:block;height:100%;background:linear-gradient(90deg,#9a84f1,#f4cf94);border-radius:12px;transition:width .2s ease}.pet-track>span.hunger{background:linear-gradient(90deg,#eb8d8e,#ffcb9e)}.pet-track>span.health{background:linear-gradient(90deg,#87cbb2,#c9f0ad)}.pet-track>span.joy{background:linear-gradient(90deg,#bfa4f6,#f3c8f4)}\n.pet-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-bottom:13px}.pet-nav button{padding:8px 4px;background:#3a3452;border:1px solid #5f567e;text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px}.pet-nav button span{font-size:1.15rem;color:#e9c7e6}.pet-nav button small{font-size:.69rem;color:#eee6ff}.pet-nav button.active{background:#e2c6ed;border-color:#f7dda3;color:#34264c}.pet-nav button.active small,.pet-nav button.active span{color:#34264c}\n.pet-panel{border:1px solid #716489;border-radius:16px;padding:15px;background:#39334e;margin:12px 0;box-shadow:0 3px 12px #14142829}.pet-line{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.pet-line h3{margin:4px 0 10px}.pet-chip{display:inline-block;border-radius:15px;background:#56446d;border:1px solid #b391c9;color:#eedbff;font-size:.7rem;line-height:1.2;padding:5px 8px;font-weight:750}.pet-stat{margin:10px 0}.pet-stat b{color:#f3e5ff}.pet-stat span{font-size:.77rem;color:#dbc9ea}.pet-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}.pet-stats>div{padding:10px;background:#302c45;border-radius:10px;text-align:center;border:1px solid #6f6289}.pet-stats b{font-size:1.15rem;color:#ffdda1}.pet-stats small{font-size:.69rem}.pet-buttons{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 8px}.pet-buttons>button{flex:1;min-width:125px}.pet-goal{display:flex;justify-content:space-between;gap:6px;margin:12px 0 7px;align-items:center}.pet-goal b{font-size:.89rem;line-height:1.3}.pet-goal small{font-size:.72rem}.pet-goal strong{color:#ffdaa2;font-size:1.1rem;white-space:nowrap}.pet-care-grid,.pet-action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.pet-shell .pet-item,.pet-shell .pet-skill-action{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0;text-align:left;background:linear-gradient(145deg,#514567,#3b3656);padding:11px}.pet-item>span,.pet-skill-action>span{font-size:1.4rem}.pet-item b,.pet-skill-action b{font-size:.87rem}.pet-item small,.pet-skill-action small{font-size:.71rem;flex:1}.pet-item strong,.pet-skill-action strong{color:#f7d49c;font-size:.84rem;margin-top:auto}.pet-history{padding:10px 0;border-top:1px solid #6f6484;font-size:.82rem;line-height:1.4;color:#ddd4ed;overflow-wrap:anywhere}.pet-notice{padding:11px;border:1px solid #abd6bf;background:#dff0e1;color:#25563d;border-radius:11px;margin:10px 0;font-weight:700;font-size:.88rem}\n.pet-room{position:relative;overflow:hidden;isolation:isolate;aspect-ratio:1.8;min-height:220px;border-radius:18px;border:2px solid #9a81ad;background:repeating-linear-gradient(90deg,#dac9e3 0px,#dac9e3 40px,#e3d3ec 40px,#e3d3ec 79px);box-shadow:inset 0 -6px 0 #af91be45}.pet-room::after{content:'';position:absolute;inset:0;box-shadow:inset 0 -10px 24px #482b7540;pointer-events:none;z-index:8}.pet-room-floor{position:absolute;top:64%;left:0;right:0;bottom:0;background:repeating-linear-gradient(0deg,#bf9c8e 0px,#c9aa97 19px,#b49185 20px,#b49185 21px);border-top:7px solid #99798c}.pet-room-stamp{position:absolute;right:8px;bottom:6px;font-size:8px;letter-spacing:.09em;color:#493956;font-weight:850;z-index:9}.pet-window{position:absolute;top:8%;left:39%;width:26%;height:34%;border:6px solid #9a81b8;border-radius:45% 45% 7px 7px;overflow:hidden;background:linear-gradient(#a8c8ed,#ecf1d8);display:grid;align-content:center;justify-items:center;color:#fff6ae;box-shadow:0 3px 6px #7a5e8d70;font-size:clamp(.65rem,2vw,1rem);line-height:1.2}.pet-window::after{content:'';position:absolute;left:49%;top:0;bottom:0;width:3px;background:#9a81b8}.pet-window.space{background:radial-gradient(circle at 68% 25%,#654f95,#252e5d);color:#ffe3bd}.pet-main-character{position:absolute;width:clamp(115px,29%,210px);left:50%;transform:translateX(-50%);bottom:7%;display:grid;justify-items:center;z-index:6}.pet-creature{width:100%;display:block;filter:drop-shadow(0 4px 3px #3c27583a);animation:petFloat 3.2s ease-in-out infinite;transform-origin:center bottom}.pet-creature.pet-mini{max-width:130px;animation:none}.pet-bubble{position:absolute;bottom:95%;background:#fff3e9;color:#654d79;border:1px solid #9d80b1;padding:4px 7px;border-radius:10px;font-size:clamp(.52rem,1.6vw,.75rem);font-weight:750;white-space:nowrap;box-shadow:0 2px 4px #775e9630}.pet-rug{position:absolute;left:28%;bottom:5%;width:45%;height:24%;background:radial-gradient(#d1b2eb 45%,#ac7bbe 46%,#ac7bbe 51%,#f7d1cc 52%,#f7d1cc 60%,#aa77bf 61%);border-radius:100%;box-shadow:0 4px 5px #68447740}.pet-bed{position:absolute;width:26%;height:20%;bottom:9%;left:4%;background:#b69adc;border:3px solid #9276b1;border-radius:50% 50% 20% 20%;box-shadow:0 3px 6px #5c467057;display:grid;place-items:center;color:#fff4b3;font-size:1.1rem}.pet-plant{position:absolute;left:6%;bottom:34%;font-size:clamp(30px,7vw,60px);filter:drop-shadow(0 3px 2px #68516a66)}.pet-lamp{position:absolute;right:9%;bottom:22%;height:38%;width:18%;display:flex;flex-direction:column;align-items:center;z-index:2}.pet-lamp span{font-size:clamp(30px,6vw,57px);color:#ffe9a0;text-shadow:0 0 20px #ffdb69,0 2px 2px #b38c68}.pet-lamp i{display:block;background:#a37e92;width:5px;height:37%;box-shadow:0 2px 3px #735b78}.pet-shelf{position:absolute;top:24%;left:5%;width:25%;height:23%;display:flex;gap:3px;align-items:flex-end;justify-content:center;border-bottom:7px solid #8c708d}.pet-shelf i{display:block;width:16%;height:55%;background:#ad79c1;border-radius:2px 2px 0 0;box-shadow:inset 2px 0 #ffffff50}.pet-shelf i:nth-child(2){height:88%;background:#e6b979}.pet-shelf i:nth-child(3){height:70%;background:#7caeab}.pet-shelf i:nth-child(4){height:78%;background:#dd96ac}.pet-shelf i:nth-child(5){height:57%;background:#777ab0}.pet-aquarium{position:absolute;right:6%;bottom:8%;width:24%;height:22%;border:4px solid #7c80ad;background:linear-gradient(#d8e9f5,#a8b8e3);border-radius:8px 8px 13px 13px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:clamp(1rem,4vw,2rem);z-index:4}.pet-aquarium span{font-size:.7em;color:#ffe9ac}.pet-banner{position:absolute;right:7%;top:8%;width:18%;background:#9e7aaf;color:#fce8b1;clip-path:polygon(0 0,100% 0,100% 82%,50% 100%,0 82%);display:grid;justify-items:center;gap:2px;padding:8px 0 14px;line-height:1}.pet-banner b{font-size:1.1rem}.pet-banner small{font-size:.47rem;color:#fce8b1}\n.pet-shop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.pet-shop-item{background:#302a45;padding:12px;border:1px solid #827199;border-radius:12px;display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0}.pet-shop-item b{font-size:.87rem}.pet-shop-item small{font-size:.73rem;flex:1}.pet-shop-item button{width:100%;margin-top:auto;font-size:.77rem}.pet-item-art{width:100%;display:grid;place-items:center;background:radial-gradient(#f6e3ba,#8d73be);border-radius:10px;font-size:2.2rem;min-height:65px}.pet-owned{color:#bfe6c7;font-size:.77rem;font-weight:750}.pet-skill-list{display:grid;gap:8px}.pet-skill{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:9px;align-items:center;background:#302b45;padding:9px;border:1px solid #706084;border-radius:12px}.pet-skill-icon{font-size:1.45rem;display:grid;place-items:center;background:#624d7d;border-radius:8px;height:40px;color:#fff0ba}.pet-skill b{font-size:.87rem}.pet-skill small{font-size:.73rem;margin:3px 0 5px}.pet-skill button{padding:8px;font-size:.78rem}.pet-question{border:2px solid #f6d9a0;background:#f7f3fd;color:#302548}.pet-shell .pet-question h3,.pet-shell .pet-question p,.pet-shell .pet-question small{color:#302548}.pet-question h3{font-size:1.13rem}.pet-question .pet-chip{background:#e1d3f4;color:#543d74;border-color:#af93c8}.pet-rule{background:#e9e2fa;border:1px solid #cbb7e7;border-radius:11px;padding:12px;margin:9px 0;color:#302548}.pet-rule b{color:#624789;font-size:.9rem}.pet-rule p{margin:7px 0;font-size:.86rem}.pet-rule small{font-size:.78rem}.pet-question .pet-question-text{font-size:1.15rem;font-weight:800;line-height:1.45;margin:10px 0}.pet-choice{display:grid;gap:7px;margin:12px 0}.pet-shell .pet-choice button{color:#302548;background:#e9e4f9;border-color:#c9bce6;text-align:left;line-height:1.4;font-weight:600}.pet-shell .pet-choice button:not(:disabled):hover{background:#dcd1f7}.pet-shell .pet-choice button.correct:disabled{background:#d9f1e4;color:#166345;border-color:#aacdb5;opacity:1}.pet-shell .pet-choice button.incorrect:disabled{background:#fce1e3;color:#a03943;border-color:#eab6bc;opacity:1}.pet-word-study{display:grid;gap:5px;background:#ede4fa;color:#382b59;border-radius:12px;padding:15px;margin:12px 0}.pet-word-study b{font-size:1.6rem;overflow-wrap:anywhere;color:#644393}.pet-word-study>span{color:#6d578e;font-size:.86rem}.pet-word-study p{font-size:.88rem;margin:5px 0}.pet-question>button{margin:4px}.pet-feedback{padding:10px;border-radius:11px;background:#e9f4eb;border:1px solid #a6ccac;color:#23643c;margin:8px 0}.pet-feedback.no{background:#ffe5dc;border-color:#f0b6ab;color:#9b4141}.pet-feedback p{font-size:.86rem;margin:5px 0}.pet-feedback small{font-size:.75rem}\n.pet-arena-preview{display:flex;align-items:center;gap:18px;padding:12px;border:1px solid #837099;background:#302941;border-radius:13px;margin:12px 0}.pet-arena-preview>div:last-child{min-width:0}.pet-arena-preview p{font-size:.82rem;margin:5px 0}.pet-arena-preview>div:last-child span{font-size:.8rem;color:#f4d9a1}.pet-arena{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0;background:radial-gradient(ellipse at center,#595179,#211f37);border-radius:13px;padding:10px;border:1px solid #8d78b0}.pet-fighter{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;text-align:center;justify-content:flex-end}.pet-fighter b{font-size:.85rem;overflow-wrap:anywhere}.pet-fighter .pet-creature{width:min(100%,120px)}.pet-hp{width:100%;max-width:180px;margin-top:5px;text-align:left}.pet-hp .pet-track>span{background:linear-gradient(90deg,#88c1a0,#d1e6a7)}.pet-fighter.foe .pet-track>span{background:linear-gradient(90deg,#ee8c9c,#e9ac91)}.pet-hp span{font-size:.73rem}.pet-foe{position:relative;border-radius:50% 50% 42% 44%;width:clamp(65px,16vw,104px);aspect-ratio:1;display:grid;place-items:center;flex:none;background:radial-gradient(circle at 32% 25%,#e6d0ff,var(--foe));border:2px solid #c6a7e8;box-shadow:0 5px 2px #17162788,0 0 18px #9b89d14d;transform:rotate(-3deg)}.pet-foe>span{font-size:clamp(2.4rem,8vw,3.5rem);color:#f8dfb7;line-height:1;text-shadow:0 2px 3px #59465e;opacity:.9}.pet-foe i{position:absolute;bottom:23%;left:30%;background:#332941;border-radius:50%;width:6px;height:8px}.pet-foe i:last-child{left:auto;right:30%}.pet-battle-result{background:#4b3d66;border-color:#dabd9b}.pet-battle-result h3{color:#ffe4ab}.pet-question label{display:block}.pet-shell label{color:#efe7fa;display:block;font-size:.86rem;font-weight:700;margin:7px 0}\n@keyframes petFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-5px) scale(1.015,.99)}}@media(prefers-reduced-motion:reduce){.pet-creature{animation:none}.pet-shell *{transition:none}}@media(max-width:560px){.pet-shell{padding:10px;border-radius:16px}.pet-entry{grid-template-columns:78px minmax(0,1fr);gap:10px;padding:13px}.pet-entry h2{font-size:1.1rem}.pet-entry p{font-size:.85rem}.pet-panel{padding:12px;margin:9px 0}.pet-top h2{font-size:1.3rem}.pet-wallet{padding:8px}.pet-wallet b{font-size:1.05rem}.pet-wallet small{font-size:.59rem}.pet-nav button{padding:7px 2px}.pet-nav button small{font-size:.61rem}.pet-room{aspect-ratio:1.42;min-height:180px}.pet-bubble{font-size:.57rem}.pet-room-stamp{font-size:6px}.pet-skill{grid-template-columns:34px minmax(0,1fr) auto;gap:6px}.pet-skill button{padding:7px}.pet-skill-icon{height:34px}.pet-shop-item{padding:9px}.pet-shell .pet-item,.pet-shell .pet-skill-action{padding:10px}.pet-stats>div{padding:8px 4px}.pet-stats small{font-size:.64rem}.pet-arena-preview{gap:10px}.pet-shell button{font-size:.82rem}}\n.pet-letter-box,.pet-letter-bank{display:flex;flex-wrap:wrap;align-items:center;gap:5px;min-height:46px;padding:9px;border-radius:11px;margin:8px 0;background:#e9e1f6;border:1px solid #cbb7e2}.pet-letter-box{background:#e9f2e9;border-color:#b5d5ba}.pet-letter-box span{color:#6a6e83;font-size:.82rem}.pet-shell .pet-letter-box button,.pet-shell .pet-letter-bank button{min-width:34px;min-height:36px;padding:5px 8px;background:#fff;color:#4e3878;border:1px solid #b5a0d5;font-size:1.05rem;font-weight:800}.pet-shell .pet-letter-box button{background:#d3ead7;border-color:#a5c5aa;color:#305d39}.pet-shell .pet-letter-box button:disabled{opacity:1}";document.head.appendChild(petCss);
+ const PET_LEVELS=['A1','A2','B1','B2','C1','C2'], CARE={
+ food:{name:'Ягодное печенье',icon:'🍓',cost:7,desc:'+35 сытости',stat:'hunger',value:35},
+ medicine:{name:'Лечебный эликсир',icon:'🧪',cost:10,desc:'+40 здоровья',stat:'health',value:40},
+ play:{name:'Игрушка с колокольчиком',icon:'🪀',cost:6,desc:'+30 настроения',stat:'joy',value:30},
+ train:{name:'Кристалл силы',icon:'💎',cost:18,desc:'+1 силы навсегда',stat:'power',value:1}
+ };
+ const SKILLS={
+ spark:{name:'Искра слова',icon:'✦',lv:1,cost:0,kind:'word',damage:7,desc:'Выучи или вспомни слово и выбери ответ. Базовый урон 7.'},
+ rune:{name:'Руна грамматики',icon:'◈',lv:1,cost:0,kind:'grammar',damage:9,desc:'Примени грамматическое правило. Базовый урон 9.'},
+ guard:{name:'Лунный щит',icon:'⬡',lv:2,cost:18,kind:'grammar',damage:5,shield:5,desc:'Верный ответ наносит 5 урона и поглощает до 5 ответного урона.'},
+ mosaic:{name:'Мозаика букв',icon:'▦',lv:3,cost:22,kind:'anagram',damage:12,desc:'Собери английское слово из перемешанных букв по переводу. Базовый урон 12.'},
+ echo:{name:'Эхо',icon:'♫',lv:3,cost:24,kind:'listen',damage:13,desc:'Узнай английское слово по озвучке. Базовый урон 13.'},
+ mend:{name:'Весенняя магия',icon:'✿',lv:4,cost:30,kind:'word',damage:6,heal:10,desc:'Верное слово наносит 6 урона и восстанавливает до 10 HP в бою.'},
+ nova:{name:'Двойное сияние',icon:'✧',lv:5,cost:42,kind:'dual',damage:22,desc:'Два этапа: слово + правило. Два верных ответа дают 22 урона.'}
+ };
+ const FURN={
+ bed:{name:'Звёздная лежанка',icon:'🛏️',slot:'bed',cost:18,lv:1,desc:'Мягкое место для отдыха.'},
+ rug:{name:'Ковёр-луна',icon:'🌙',slot:'rug',cost:12,lv:1,desc:'Уютный коврик в центре комнаты.'},
+ plant:{name:'Горшок с растением',icon:'🪴',slot:'plant',cost:15,lv:1,desc:'Немного зелени у окна.'},
+ lamp:{name:'Светильник-звезда',icon:'⭐',slot:'lamp',cost:20,lv:2,desc:'Тёплый свет в углу.'},
+ shelf:{name:'Полка для книг',icon:'📚',slot:'shelf',cost:25,lv:2,desc:'Дом для изученных знаний.'},
+ aquarium:{name:'Аквариум с облаками',icon:'☁️',slot:'aquarium',cost:32,lv:3,desc:'Волшебный мини-аквариум.'},
+ banner:{name:'Флаг исследователя',icon:'🏳️',slot:'banner',cost:35,lv:4,desc:'Знак побед в приключениях.'},
+ portal:{name:'Космическое окно',icon:'🌌',slot:'portal',cost:45,lv:5,desc:'Окно с видом на звёзды.'}
+ };
+ const FOES=[
+ {name:'Чернильный слизень',icon:'●',hp:30,hit:5,color:'#806bd3',desc:'Маленький хранитель туманных страниц.'},
+ {name:'Пыльный мотылёк',icon:'✣',hp:42,hit:7,color:'#ba81cc',desc:'Любит путать слова местами.'},
+ {name:'Книжный голем',icon:'▣',hp:53,hit:8,color:'#7f9fba',desc:'Защищает библиотеку загадок.'},
+ {name:'Облачный дух',icon:'☁',hp:64,hit:9,color:'#6fbcae',desc:'Проверяет твою уверенность.'},
+ {name:'Лунный страж',icon:'☾',hp:79,hit:11,color:'#ce9b66',desc:'Последнее испытание каждой главы.'}
+ ];
+ const XP=[0,35,80,135,200,275,360,455,560,675,800,935,1080,1235,1400,1575,1760,1955,2160,2375];
+ let view='room',notice='',selectedRule='',temp=null;
+ function petToday(now=new Date()){return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`}
+ function dateNum(d){let [y,m,n]=String(d).split('-').map(Number);return Date.UTC(y,m-1,n)/86400000}
+ function int(x,d=0,max=10000000){return Math.max(0,Math.min(max,Number.isFinite(Number(x))?Math.floor(Number(x)):d))}
+ function obj(x){return x&&typeof x==='object'&&!Array.isArray(x)?x:{}}
+ function freshPet(){return {version:1,name:'Люмо',coins:0,xp:0,power:0,hunger:90,health:90,joy:90,lastDay:petToday(),days:{},studied:{},skills:{spark:true,rune:true},furniture:{},wins:0,losses:0,stage:0,streak:0,lastComplete:'',battle:null,history:[]}}
+ function petData(create=true){
+   if(!state.petRpg||state.petRpg.version!==1){if(!create)return null;state.petRpg=freshPet();save()}
+   let p=state.petRpg;for(let k of ['days','studied','skills','furniture'])p[k]=obj(p[k]);for(let k of ['coins','xp','power','wins','losses','stage','streak'])p[k]=int(p[k],0,k==='power'?30:10000000);
+   for(let k of ['hunger','health','joy'])p[k]=int(p[k],90,100);
+   p.name=String(p.name||'Люмо').slice(0,24);p.skills.spark=true;p.skills.rune=true;if(!Array.isArray(p.history))p.history=[];
+   return p
+ }
+ function petLevel(p){let n=1;while(n<XP.length&&p.xp>=XP[n])n++;return n}
+ function petCapacity(p){return 32+5*(petLevel(p)-1)+3*p.power}
+ function petAttack(p){return 2*(petLevel(p)-1)+p.power}
+ function petDay(p,level=courseLevel()){
+   const today=petToday();if(!p.days[today])p.days[today]={levels:{},bonus:false};
+   let all=p.days[today];all.levels=obj(all.levels);let d=all.levels[level];
+   if(!d||typeof d!=='object'||Array.isArray(d)){
+     const rules=COURSE[level].grammar,unmastered=rules.filter(l=>courseState().mastered[level+':'+l.id]!==true),prev=Object.keys(p.days).filter(k=>k<today).sort().reverse().map(k=>p.days[k]?.levels?.[level]?.target).find(Boolean),candidates=unmastered.length?unmastered:rules,chosen=candidates.find(l=>l.id!==prev)||candidates[0];
+     d=all.levels[level]={target:chosen?.id||rules[0].id,words:{},grammar:{},wordBonus:false,ruleBonus:false,complete:false};
+   }
+   d.words=obj(d.words);d.grammar=obj(d.grammar);if(!COURSE[level].grammar.some(l=>l.id===d.target))d.target=COURSE[level].grammar[0].id;return d
+ }
+ function petSync(p){
+   let today=petToday(),delta=dateNum(today)-dateNum(p.lastDay);
+   if(Number.isFinite(delta)&&delta>0){let days=Math.min(3,delta);p.hunger=Math.max(35,p.hunger-12*days);p.joy=Math.max(35,p.joy-8*days);p.health=Math.max(40,p.health-4*days);p.lastDay=today;if(dateNum(today)-dateNum(p.lastComplete)>1)p.streak=0;p.history.unshift('Новый день: питомец ждёт тебя.');save()}
+   else if(!Number.isFinite(delta)||delta<0){p.lastDay=today;save()}
+   let keys=Object.keys(p.days).sort().reverse();for(let k of keys.slice(35))delete p.days[k];p.history=p.history.slice(0,24);
+   petDay(p);return p
+ }
+ function petCountRule(d,id=d.target){return Object.keys(obj(d.grammar[id])).filter(k=>d.grammar[id][k]===true).length}
+ function petRuleCount(l,id){return COURSE[l].grammar.find(x=>x.id===id)?.questions.length||6}
+ function petAdd(p,coins,xp,reason){
+   let before=petLevel(p);p.coins=Math.min(10000000,p.coins+coins);p.xp=Math.min(10000000,p.xp+xp);if(reason){p.history.unshift(reason+' · +'+coins+' 🪙 · +'+xp+' XP');p.history=p.history.slice(0,24)}
+   let now=petLevel(p);if(now>before){p.health=Math.min(100,p.health+15);p.joy=Math.min(100,p.joy+15);p.history.unshift('✧ Уровень питомца '+now+'! Новые возможности в магазине.')}
+ }
+ function petMilestones(p,l){
+   let d=petDay(p,l),goal=petRuleCount(l,d.target);
+   if(Object.keys(d.words).length>=5&&!d.wordBonus){d.wordBonus=true;petAdd(p,6,8,'Ежедневные 5 слов')}
+   if(petCountRule(d)>=goal&&!d.ruleBonus){d.ruleBonus=true;courseState().mastered[l+':'+d.target]=true;petAdd(p,10,12,'Правило дня освоено')}
+   if(d.wordBonus&&d.ruleBonus&&!d.complete){d.complete=true;let today=petToday(),day=p.days[today];if(!day.bonus){day.bonus=true;petAdd(p,8,10,'Ежедневная цель выполнена');let diff=dateNum(today)-dateNum(p.lastComplete);p.streak=diff===1?p.streak+1:1;p.lastComplete=today}}
+ }
+ function petWordCredit(p,l,word){
+   if(l!==courseLevel()||!word)return false;
+   let day=petDay(p,l),k='w:'+lexKey(word);if(!lexKey(word)||Object.hasOwn(day.words,k))return false;
+   day.words[k]=true;p.studied[l+':'+k]=petToday();petAdd(p,3,4,'Слово: '+word);petMilestones(p,l);save();return true
+ }
+ function petGrammarCredit(p,l,id,index){
+   if(l!==courseLevel()||!Number.isInteger(index)||index<0||index>=petRuleCount(l,id)||!COURSE[l].grammar.some(x=>x.id===id))return false;
+   let day=petDay(p,l);day.grammar[id]=obj(day.grammar[id]);if(day.grammar[id][index])return false;
+   day.grammar[id][index]=true;petAdd(p,2,3,'Грамматика: '+COURSE[l].grammar.find(x=>x.id===id).title);
+   if(petCountRule(day,id)>=petRuleCount(l,id))courseState().mastered[l+':'+id]=true;
+   petMilestones(p,l);save();return true
+ }
+ function msg(s){notice=s;petDraw()}
+ function petOpen(){playSession={kind:'petlab'};view='room';notice='';temp=null;petSync(petData());save();petDraw();window.scrollTo?.(0,0)}
+ function petExit(){temp=null;notice='';playSession=null;playDraw();window.scrollTo?.(0,0)}
+ function petView(k){if(!['room','study','shop','battle','skills'].includes(k))return;view=k;notice='';temp=null;petDraw();window.scrollTo?.(0,0)}
+ function petRename(){let p=petData(),v=prompt('Как зовут твоего питомца?',p.name);if(v===null)return;v=v.trim().slice(0,24);if(!v)return;p.name=v;save();petDraw()}
+ function button(text,cmd,disabled=false,cls=''){return `<button ${cls?'class="'+cls+'"':''} onclick="${cmd}" ${disabled?'disabled':''}>${text}</button>`}
+ function statBar(name,val,cls){return `<div class="pet-stat"><div><b>${name}</b><span>${val}/100</span></div><div class="pet-track"><span class="${cls}" style="width:${val}%"></span></div></div>`}
+ function petFace(p,mini=false){
+   let sad=p.hunger<50||p.health<60||p.joy<45;
+   return `<svg class="pet-creature ${mini?'pet-mini':''}" viewBox="0 0 170 175" role="img" aria-label="Виртуальный питомец ${ce(p.name)}"><defs><linearGradient id="petBody" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#fef4bf"/><stop offset="1" stop-color="#dba7ff"/></linearGradient><linearGradient id="petEar" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#eec5ff"/><stop offset="1" stop-color="#bc91f2"/></linearGradient></defs><ellipse cx="86" cy="158" rx="62" ry="10" fill="#29344e40"/><path d="M37 66 Q10 23 34 12 Q54 23 65 56 M105 56 Q116 20 144 12 Q158 35 132 65" fill="url(#petEar)" stroke="#72589d" stroke-width="3" stroke-linecap="round"/><path d="M46 57 Q33 41 33 27 Q45 34 52 53 M117 53 Q126 33 139 27 Q137 47 123 57" fill="#f8b9cb"/><path d="M134 109 Q161 97 157 77 Q169 96 155 118 Q147 132 130 135" fill="#e9c1ff" stroke="#72589d" stroke-width="3"/><path d="M85 48 Q127 46 141 78 Q156 112 137 142 Q127 158 86 158 Q44 158 31 142 Q12 115 29 78 Q43 49 85 48Z" fill="url(#petBody)" stroke="#72589d" stroke-width="3"/><path d="M37 127 Q53 116 65 136 M132 127 Q117 116 105 136" fill="none" stroke="#a277bd" stroke-width="3" stroke-linecap="round"/><ellipse cx="58" cy="96" rx="6.4" ry="${sad?4:8}" fill="#372b5c"/><ellipse cx="111" cy="96" rx="6.4" ry="${sad?4:8}" fill="#372b5c"/><circle cx="60" cy="94" r="2" fill="white"/><circle cx="113" cy="94" r="2" fill="white"/><ellipse cx="46" cy="112" rx="10" ry="5" fill="#ff9bad" opacity=".7"/><ellipse cx="123" cy="112" rx="10" ry="5" fill="#ff9bad" opacity=".7"/><path d="${sad?'M75 116 Q85 107 95 116':'M75 109 Q85 119 95 109'}" fill="none" stroke="#593d76" stroke-width="3" stroke-linecap="round"/><path d="M85 58 89 68 100 68 91 75 94 86 85 79 76 86 79 75 70 68 81 68Z" fill="#fff3a7" stroke="#ac76be" stroke-width="1.7"/><ellipse cx="65" cy="157" rx="15" ry="7" fill="#dbb1f4" stroke="#72589d" stroke-width="2"/><ellipse cx="107" cy="157" rx="15" ry="7" fill="#dbb1f4" stroke="#72589d" stroke-width="2"/></svg>`
+ }
+ function roomArt(p){
+   let have=k=>p.furniture[k]===true,layer=[];
+   if(have('portal'))layer.push(`<div class="pet-window space"><span>✦　☾　✧</span><span>⋆　✦　⋆</span></div>`);else layer.push(`<div class="pet-window"><span>☁　☀</span><span>　☁　</span></div>`);
+   if(have('banner'))layer.push('<div class="pet-banner"><b>✦</b><small>EXPLORER</small></div>');
+   if(have('shelf'))layer.push('<div class="pet-shelf"><i></i><i></i><i></i><i></i><i></i></div>');
+   if(have('rug'))layer.push('<div class="pet-rug"></div>');
+   if(have('bed'))layer.push('<div class="pet-bed"><span>✦ ✧</span></div>');
+   if(have('plant'))layer.push('<div class="pet-plant">🪴</div>');
+   if(have('lamp'))layer.push('<div class="pet-lamp"><span>★</span><i></i></div>');
+   if(have('aquarium'))layer.push('<div class="pet-aquarium">☁<span>✦</span></div>');
+   return `<div class="pet-room" role="img" aria-label="Комната питомца. Предметов: ${Object.values(p.furniture).filter(Boolean).length}"><div class="pet-room-floor"></div>${layer.join('')}<div class="pet-main-character">${petFace(p)}<span class="pet-bubble">${p.health<60?'Хочу отдохнуть':p.hunger<50?'Проголодался!':p.joy<45?'Поиграем?':'Готов к приключениям!'}</span></div><span class="pet-room-stamp">LUMO / STUDY STUDIO</span></div>`
+ }
+ function petHeader(p){
+   let l=petLevel(p),prev=XP[l-1],next=XP[l]||prev,percent=next===prev?100:Math.max(0,Math.min(100,Math.round(100*(p.xp-prev)/(next-prev))));
+   return `<div class="pet-top"><div><button class="pet-quiet" onclick="petExit()">← Все игры</button><div class="pet-kicker">LUMO · ENGLISH QUEST</div><h2>${ce(p.name)} <span>✦ LV ${l}</span></h2></div><div class="pet-wallet"><b>🪙 ${p.coins}</b><small>учебные монеты</small></div></div><div class="pet-xp"><div><span>Уровень питомца ${l}</span><b>${p.xp} XP${next>prev?' / '+next:''}</b></div><div class="pet-track"><span style="width:${percent}%"></span></div></div><div class="pet-nav">${[['room','⌂','Комната'],['study','✎','Учёба'],['battle','✦','Бой'],['skills','◈','Способности'],['shop','▣','Магазин']].map(([id,icon,title])=>`<button class="${view===id?'active':''}" onclick="petView('${id}')"><span>${icon}</span><small>${title}</small></button>`).join('')}</div>`
+ }
+ function dailyHtml(p){
+   let l=courseLevel(),d=petDay(p,l),rule=COURSE[l].grammar.find(x=>x.id===d.target),words=Object.keys(d.words).length,g=petCountRule(d),total=petRuleCount(l,d.target);
+   return `<section class="pet-panel"><div class="pet-line"><span class="pet-kicker">СЕГОДНЯ · ${l}</span><span class="pet-chip">${p.streak} дн. подряд</span></div><h3>Ежедневный план</h3><div class="pet-goal"><div><b>5 разных слов</b><small>Только проверенные правильные ответы</small></div><strong>${Math.min(words,5)}/5</strong></div><div class="pet-track"><span style="width:${Math.min(100,words*20)}%"></span></div><div class="pet-goal"><div><b>${ce(rule.title)}</b><small>Правило дня · ${total} разных заданий</small></div><strong>${Math.min(g,total)}/${total}</strong></div><div class="pet-track"><span style="width:${Math.min(100,g/total*100)}%"></span></div><p>${d.complete?'✓ Ежедневная цель выполнена! Можно продолжать заниматься.':'Заработай бонус за слова, правило и выполнение обеих целей.'}</p><div class="pet-buttons">${button('Изучать слова →',"petStudy('word')",false,'pet-primary')}${button('Учить правило →',"petStudy('grammar',true)",false,'pet-primary')}</div><small>За первое верное слово сегодня: 3 монеты + 4 XP; за первый верный ответ на вопрос правила: 2 монеты + 3 XP. Есть бонусы за 5 слов, правило дня и обе цели. Уровень заданий берётся из раздела «Уровни». Повтор не приносит монеты.</small></section>`
+ }
+ function petRoom(p){return `${roomArt(p)}<section class="pet-panel"><div class="pet-line"><h3>Как себя чувствует ${ce(p.name)}</h3>${button('Имя ✎','petRename()',false,'pet-small')}</div>${statBar('🍓 Сытость',p.hunger,'hunger')}${statBar('♥ Здоровье',p.health,'health')}${statBar('✿ Настроение',p.joy,'joy')}<div class="pet-stats"><div><b>+${petAttack(p)}</b><small>бонус атаки</small></div><div><b>${petCapacity(p)}</b><small>базовые HP</small></div><div><b>${p.wins}</b><small>побед</small></div></div><div class="pet-care-grid">${Object.entries(CARE).map(([k,c])=>`<button class="pet-item" onclick="petCare('${k}')" ${p.battle?.status==='active'||p.coins<c.cost||(c.stat==='power'?p.power>=30:p[c.stat]>=100)?'disabled':''}><span>${c.icon}</span><b>${ce(c.name)}</b><small>${ce(c.desc)}</small><strong>🪙 ${c.cost}</strong></button>`).join('')}</div><small>Шкалы мягко снижаются в новый день. Питомец не погибает и не теряет вещи, если ты пропустишь занятия. Предметы ухода можно использовать между боями.</small></section>${dailyHtml(p)}<section class="pet-panel"><h3>Последние достижения</h3>${p.history.length?p.history.slice(0,5).map(x=>`<div class="pet-history">${ce(x)}</div>`).join(''):'<p>Первое верное слово принесёт монеты и опыт.</p>'}</section>`}
+ function petCare(key){
+   let p=petSync(petData()),c=CARE[key];if(!c||p.coins<c.cost||p.battle?.status==='active')return msg(p.battle?.status==='active'?'Заверши бой, прежде чем использовать предметы.':'Недостаточно учебных монет.');
+   if(c.stat==='power'?p.power>=30:p[c.stat]>=100)return msg('Этот показатель уже на максимуме.');
+   p.coins-=c.cost;p[c.stat]=Math.min(c.stat==='power'?30:100,p[c.stat]+c.value);p.history.unshift(c.name+' · −'+c.cost+' 🪙');save();msg(c.name+' использовано!')
+ }
+ function petBuy(k){
+   let p=petSync(petData()),f=FURN[k];if(!f||p.furniture[k]||p.coins<f.cost||petLevel(p)<f.lv)return;
+   p.coins-=f.cost;p.furniture[k]=true;p.history.unshift('В комнате: '+f.name);save();msg(f.name+' теперь в твоей комнате!')
+ }
+ function petLearnSkill(k){
+   let p=petSync(petData()),s=SKILLS[k];if(!s||p.skills[k]||p.coins<s.cost||petLevel(p)<s.lv||p.battle?.status==='active')return;
+   p.coins-=s.cost;p.skills[k]=true;p.history.unshift('Новая способность: '+s.name);save();msg('Открыта способность «'+s.name+'»!')
+ }
+ function shopHtml(p){return `<section class="pet-panel"><div class="pet-kicker">ВИРТУАЛЬНАЯ КОМНАТА</div><h3>Лавка волшебства</h3><p>Покупай предметы за монеты после занятий. Каждая купленная вещь сразу появляется в комнате.</p><div class="pet-shop-grid">${Object.entries(FURN).map(([k,f])=>`<div class="pet-shop-item"><div class="pet-item-art">${f.icon}</div><b>${ce(f.name)}</b><small>${ce(f.desc)}</small><span class="pet-chip">LV ${f.lv}</span>${p.furniture[k]?'<span class="pet-owned">✓ В комнате</span>':button('🪙 '+f.cost+' · Купить',`petBuy('${k}')`,p.coins<f.cost||petLevel(p)<f.lv,'pet-primary')}</div>`).join('')}</div></section>${roomArt(p)}`}
+ function skillsHtml(p){return `<section class="pet-panel"><div class="pet-kicker">РАЗВИТИЕ · LV ${petLevel(p)}</div><h3>Книга способностей</h3><p>Уровень растёт за правильные ответы. Новые способности открываются по уровню; изучи их за монеты. В бою за каждое применение нужно снова решить английское задание.</p><div class="pet-skill-list">${Object.entries(SKILLS).map(([k,s])=>`<div class="pet-skill"><span class="pet-skill-icon">${s.icon}</span><div><b>${ce(s.name)}</b><small>${ce(s.desc)}</small><span class="pet-chip">LV ${s.lv}</span></div>${p.skills[k]?'<span class="pet-owned">✓ Изучено</span>':button('🪙 '+s.cost,`petLearnSkill('${k}')`,petLevel(p)<s.lv||p.coins<s.cost||p.battle?.status==='active','pet-primary')}</div>`).join('')}</div><p><small>Усиление на +${petAttack(p)} атаки действует на успешные способности. «Кристалл силы» в комнате увеличивает атаку и HP.</small></p></section>`}
+ function petWords(l){
+   // Prioritise curriculum and current-level vocabulary; no arbitrary level switch.
+   const raw=[...lexProgramDeck(l),...(lexByLevel[l]||[])];let seen=new Set(),out=[];
+   for(let w of raw){let en=String(w.en||'').trim(),ru=String(w.ru||'').trim(),k=lexKey(en);if(!en||!ru||en.length>80||ru.length>210||seen.has(k))continue;seen.add(k);out.push({en,ru,ipa:w.ipa||'',example:(w.examples||[]).find(x=>String(x).length<200)||w.example||''})}
+   return out
+ }
+ function petMakeWord(p,l,listen=false){
+   let words=petWords(l),day=petDay(p,l);if(listen==='anagram')words=words.filter(w=>/^[A-Za-z]{3,13}$/.test(w.en)&&new Set(w.en.toLowerCase()).size>1);if(words.length<3)return null;
+   // A word not yet learned or credited today is selected first.
+   let pool=words.filter(w=>!day.words['w:'+lexKey(w.en)]&&!lexKnown(w.en)&&!p.studied[l+':w:'+lexKey(w.en)]);
+   if(!pool.length)pool=words.filter(w=>!day.words['w:'+lexKey(w.en)]);
+   if(!pool.length)pool=words;
+   let w=courseShuffle(pool)[0],dir=listen==='anagram'?'anagram':listen?'listen':Math.random()<.5?'en':'ru',answer=dir==='anagram'?w.en.toLowerCase():dir==='ru'?w.en:w.ru;
+   let wrong=courseShuffle(words.filter(x=>lexKey(x.en)!==lexKey(w.en)&&x.ru!==w.ru)).map(x=>dir==='ru'||dir==='anagram'?x.en:x.ru).filter((v,i,a)=>v!==answer&&a.indexOf(v)===i).slice(0,3);
+   if(wrong.length<2)return null;
+   let fresh=!lexKnown(w.en)&&!p.studied[l+':w:'+lexKey(w.en)];
+   let result={kind:'word',level:l,word:w.en,translation:w.ru,ipa:w.ipa,example:w.example,direction:dir,answer,options:courseShuffle([answer,...wrong]),phase:fresh?'study':'question',fresh};if(dir==='anagram'){result.letters=[...answer];result.order=courseShuffle(result.letters.map((_,i)=>i));if(result.order.map(i=>result.letters[i]).join('')===answer){let first=result.order.findIndex(i=>result.letters[i]!==result.letters[result.order[0]]);[result.order[0],result.order[first]]=[result.order[first],result.order[0]]}result.tiles=[]}return result
+ }
+ function petMakeGrammar(p,l,ruleId,avoid=-1){
+   let d=petDay(p,l),rules=COURSE[l].grammar,lesson=rules.find(x=>x.id===ruleId)||rules.find(x=>x.id===d.target)||rules[0];
+   let list=lesson.questions.map((q,i)=>({q,i})).filter(o=>o.i!==avoid&&new Set([o.q.answer,...o.q.wrong]).size>=2);
+   let missing=list.filter(o=>!d.grammar[lesson.id]?.[o.i]);let a=courseShuffle(missing.length?missing:list)[0];if(!a)return null;
+   return {kind:'grammar',level:l,lesson:lesson.id,index:a.i,title:lesson.title,rule:lesson.rule,example:lesson.example||'',prompt:a.q.prompt,answer:a.q.answer,options:courseShuffle([...new Set([a.q.answer,...a.q.wrong])]),why:a.q.why||lesson.rule,phase:'question'}
+ }
+ function pickRule(p,l){
+   let d=petDay(p,l);if(petCountRule(d)<petRuleCount(l,d.target))return d.target;
+   let rules=COURSE[l].grammar,more=rules.filter(x=>petCountRule(d,x.id)<x.questions.length&&courseState().mastered[l+':'+x.id]!==true);
+   return (courseShuffle(more.length?more:rules)[0]||rules[0]).id
+ }
+ function petStudy(kind,daily=false){
+   let p=petSync(petData()),l=courseLevel(),d=petDay(p,l);view='study';notice='';
+   if(!['word','grammar','listen'].includes(kind))return;
+   if(daily)selectedRule=l+':'+d.target;
+   let id=selectedRule.startsWith(l+':')?selectedRule.split(':')[1]:d.target;
+   temp=kind==='grammar'?petMakeGrammar(p,l,id):petMakeWord(p,l,kind==='listen');if(!temp)notice='Нет подходящих слов или заданий. Выбери другой тип.';
+   petDraw();document.getElementById('pet-question')?.scrollIntoView?.({block:'nearest'})
+ }
+ function petSelectRule(id){let l=courseLevel();if(COURSE[l].grammar.some(x=>x.id===id)){selectedRule=l+':'+id;temp=null;petDraw()}}
+ function petSetDailyRule(id){
+   let p=petSync(petData()),l=courseLevel(),d=petDay(p,l);if(!COURSE[l].grammar.some(x=>x.id===id)||d.ruleBonus||petCountRule(d)>0)return;
+   d.target=id;selectedRule=l+':'+id;save();msg('Правило дня изменено.')
+ }
+ function activeQuestion(p){return view==='battle'?p.battle?.question:temp}
+ function petReady(){let p=petData(),q=activeQuestion(p);if(!q||q.phase!=='study')return;q.phase='question';if(view==='battle')save();petDraw();document.getElementById('pet-question')?.scrollIntoView?.({block:'nearest'})}
+ function petSpeak(){let p=petData(),q=activeQuestion(p);if(q?.word)speak(q.word);else if(q?.example)speak(q.example)}
+ function questionHtml(q,heading='Тренировка'){
+   if(!q)return '';
+   if(q.phase==='study')return `<section class="pet-panel pet-question" id="pet-question"><span class="pet-chip">${ce(q.level)} · НОВОЕ СЛОВО</span><h3>Запомни перед проверкой</h3><div class="pet-word-study"><b>${ce(q.word)}</b><span>${ce(q.ipa)}</span><strong>${ce(q.translation)}</strong>${q.example?`<p>${ce(q.example)}</p>`:''}</div>${button('🔊 Послушать','petSpeak()')}${button('Запомнил — проверить →','petReady()',false,'pet-primary')}</section>`;
+   let f=q.phase==='feedback',anagram=q.direction==='anagram',question=q.kind==='grammar'?q.prompt:q.direction==='listen'?'Послушай и выбери перевод':q.direction==='ru'||q.direction==='anagram'?q.translation:q.word;
+   return `<section class="pet-panel pet-question" id="pet-question"><span class="pet-chip">${ce(q.level)} · ${q.kind==='grammar'?'ПРАВИЛО':q.direction==='listen'?'АУДИРОВАНИЕ':anagram?'АНАГРАММА':'ЛЕКСИКА'}</span><h3>${ce(heading)}</h3>${q.kind==='grammar'?`<div class="pet-rule"><b>${ce(q.title)}</b><p>${ce(q.rule)}</p>${q.example?`<small>${ce(q.example)}</small>`:''}</div>`:''}<p class="pet-question-text">${ce(question)}</p>${q.direction==='listen'?button('🔊 Слушать слово','petSpeak()'):q.kind==='word'&&q.direction==='en'?button('🔊 Послушать','petSpeak()'):''}${anagram?`<p><small>Собери слово: выбери буквы в правильном порядке.</small></p><div class="pet-letter-box">${q.tiles.length?q.tiles.map((idx,j)=>`<button onclick="petUntile(${j})" ${f?'disabled':''}>${ce(q.letters[idx])}</button>`).join(''):'<span>Слово появится здесь</span>'}</div><div class="pet-letter-bank">${q.order.filter(i=>!q.tiles.includes(i)).map(i=>`<button onclick="petTile(${i})" ${f?'disabled':''}>${ce(q.letters[i])}</button>`).join('')}</div>${f?'':`<div class="pet-buttons">${button('Проверить слово','petSubmitTiles()',q.tiles.length!==q.letters.length,'pet-primary')}${button('Сбросить','petClearTiles()')}</div>`}`:`<div class="pet-choice">${q.options.map((o,i)=>`<button onclick="petAnswer(${i})" class="${f?(o===q.answer?'correct':q.chosen===i?'incorrect':''):''}" ${f?'disabled':''}>${ce(o)}${f&&o===q.answer?' ✓':f&&q.chosen===i?' ×':''}</button>`).join('')}</div>`}${f?`<div class="pet-feedback ${q.ok?'yes':'no'}"><b>${q.ok?'✓ Верно!':'Ответ: '+ce(q.answer)}</b><p>${ce(q.kind==='grammar'?q.why:q.word+' — '+q.translation)}${q.kind==='word'&&q.example?' · '+ce(q.example):''}</p><small>${q.earned?'Получены учебные монеты и опыт.':q.ok?'Уже учтено сегодня; повторение тоже полезно.':'Разбери правильный ответ и попробуй снова.'}</small></div>${button(view==='battle'?'Продолжить ход →':'Следующее задание →','petContinue()',false,'pet-primary')}`:''}</section>`
+ }
+ function studyHtml(p){
+   let l=courseLevel(),d=petDay(p,l),id=selectedRule.startsWith(l+':')?selectedRule.split(':')[1]:d.target;
+   return `${dailyHtml(p)}<section class="pet-panel"><h3>Свободная тренировка ${l}</h3><p>Выбирай нужное правило и учи новые слова. Банк заданий из программы текущего уровня.</p><label for="pet-rule-select">Грамматическая тема</label><select id="pet-rule-select" onchange="petSelectRule(this.value)">${COURSE[l].grammar.map(g=>`<option value="${ce(g.id)}" ${g.id===id?'selected':''}>${ce(g.title)}${g.id===d.target?' · правило дня':''}</option>`).join('')}</select>${button('Сделать выбранное правилом дня',`petSetDailyRule('${id}')`,d.ruleBonus||petCountRule(d)>0||id===d.target)}<div class="pet-buttons">${button('Слово + проверка',"petStudy('word')",false,'pet-primary')}${button('Правило + задание',"petStudy('grammar')",false,'pet-primary')}${button('🔊 На слух',"petStudy('listen')")}</div><small>Выбранное правило дня можно менять, пока ты не начал отвечать на его задания.</small></section>${questionHtml(temp,'Проверь себя')}`
+ }
+ function enemyFor(p){
+   let idx=p.stage%FOES.length,tier=Math.floor(p.stage/FOES.length),base=FOES[idx],scale=Math.min(tier,20);
+   return {...base,hp:base.hp+14*scale,hit:base.hit+2*scale}
+ }
+ function petStartBattle(){
+   let p=petSync(petData());if(p.battle?.status==='active'){view='battle';petDraw();return}
+   let foe=enemyFor(p),capacity=petCapacity(p),hp=Math.max(12,Math.round(capacity*(.45+.40*p.health/100+.15*p.hunger/100)));
+   p.battle={status:'active',level:courseLevel(),stage:p.stage,foe,maxEnemy:foe.hp,enemyHp:foe.hp,hp,maxHp:hp,turn:1,bonus:Math.max(0,petAttack(p)+(p.joy>=80?1:0)),skill:null,question:null,sub:0,dualCorrect:0,correct:0,answered:0,log:['Хранитель преградил путь. Выбери способность.'],reward:0};
+   view='battle';notice='';save();petDraw()
+ }
+ function petChooseSkill(k){
+   let p=petSync(petData()),b=p.battle,s=SKILLS[k];if(!b||b.status!=='active'||b.question||!s||!p.skills[k]||petLevel(p)<s.lv)return;
+   // Cooldown on the healing spell prevents indefinite healing.
+   if(k==='mend'&&b.lastMend&&b.turn-b.lastMend<3)return;
+   if(k==='nova'&&b.lastNova&&b.turn-b.lastNova<3)return;
+   let l=courseLevel();b.level=l;let q=s.kind==='grammar'?petMakeGrammar(p,l,pickRule(p,l)):petMakeWord(p,l,s.kind==='anagram'?'anagram':s.kind==='listen');if(!q)return msg('Недостаточно данных для задания.');
+   b.skill=k;b.question=q;b.sub=0;b.dualCorrect=0;notice='';save();petDraw();document.getElementById('pet-question')?.scrollIntoView?.({block:'nearest'})
+ }
+ function petAnswer(i){
+   let p=petSync(petData()),q=activeQuestion(p);
+   if(!q||q.phase!=='question'||!Number.isInteger(i)||i<0||i>=q.options.length)return;
+   if(q.direction==='anagram')return;petGrade(p,q,q.options[i]===q.answer,i)
+ }
+ function petTile(i){let p=petData(),q=activeQuestion(p);if(q?.direction!=='anagram'||q.phase!=='question'||!q.order.includes(i)||q.tiles.includes(i))return;q.tiles.push(i);save();petDraw()}
+ function petUntile(i){let p=petData(),q=activeQuestion(p);if(q?.direction!=='anagram'||q.phase!=='question'||!Number.isInteger(i)||i<0||i>=q.tiles.length)return;q.tiles.splice(i,1);save();petDraw()}
+ function petClearTiles(){let p=petData(),q=activeQuestion(p);if(q?.direction!=='anagram'||q.phase!=='question')return;q.tiles=[];save();petDraw()}
+ function petSubmitTiles(){let p=petSync(petData()),q=activeQuestion(p);if(q?.direction!=='anagram'||q.phase!=='question'||q.tiles.length!==q.letters.length)return;petGrade(p,q,q.tiles.map(i=>q.letters[i]).join('')===q.answer,-1)}
+ function petGrade(p,q,ok,index){q.chosen=index;q.ok=ok;q.phase='feedback';q.earned=false;
+   if(q.ok){q.earned=q.kind==='grammar'?petGrammarCredit(p,q.level,q.lesson,q.index):petWordCredit(p,q.level,q.word)}
+   log('Lumo · '+q.level+' · '+(q.kind==='grammar'?'грамматика':'лексика'),q.ok);
+   if(view==='battle'){let b=p.battle;b.answered++;if(q.ok)b.correct++}
+   save();petDraw();document.getElementById('pet-question')?.scrollIntoView?.({block:'nearest'})
+ }
+ function petEndBattle(p,win,retreat=false){
+   let b=p.battle;if(!b||b.status!=='active')return;b.status=win?'won':retreat?'retreated':'lost';
+   // All battle rewards come after successful English tasks.
+   if(win){p.wins++;p.stage++;b.reward=6+Math.min(12,Math.floor(b.stage/2));petAdd(p,b.reward,6,'Победа над '+b.foe.name);p.joy=Math.min(100,p.joy+5)}
+   else{p.losses++;p.health=Math.max(30,p.health-(retreat?5:12));p.joy=Math.max(35,p.joy-5)}
+   p.hunger=Math.max(35,p.hunger-5);b.question=null;b.skill=null;if(!win)b.reward=0;save()
+ }
+ function petContinue(){
+   let p=petSync(petData()),q=activeQuestion(p);if(!q||q.phase!=='feedback')return;
+   if(view!=='battle'){let kind=q.kind==='grammar'?'grammar':q.direction==='listen'?'listen':'word';petStudy(kind);return}
+   let b=p.battle,s=SKILLS[b.skill];if(b.status!=='active'||!s)return;
+   if(s.kind==='dual'&&b.sub===0){b.dualCorrect=q.ok?1:0;b.sub=1;let l=courseLevel();b.question=petMakeGrammar(p,l,pickRule(p,l));if(b.question){save();petDraw();document.getElementById('pet-question')?.scrollIntoView?.({block:'nearest'});return}}
+   let correct=s.kind==='dual'?(b.dualCorrect+(q.ok?1:0)):Number(q.ok),success=s.kind==='dual'?correct===2:correct===1;
+   let damage=success?s.damage+b.bonus:s.kind==='dual'&&correct===1?Math.ceil((s.damage+b.bonus)/3):0,heal=success?(s.heal||0):0,shield=success?(s.shield||0):0;
+   if(b.skill==='mend')b.lastMend=b.turn;if(b.skill==='nova')b.lastNova=b.turn;
+   if(damage)b.enemyHp=Math.max(0,b.enemyHp-damage);if(heal)b.hp=Math.min(b.maxHp,b.hp+heal);
+   let line=success?`${s.name}: верный ответ · ${damage} урона${heal?' · +'+heal+' HP':''}${shield?' · щит '+shield:''}`:damage?`${s.name}: один ответ из двух · ${damage} урона`:'Ошибка: способность не сработала.';
+   b.log.unshift(line);b.question=null;b.skill=null;b.sub=0;b.dualCorrect=0;
+   if(b.enemyHp<=0){petEndBattle(p,true);petDraw();return}
+   let hit=Math.max(0,b.foe.hit-shield);b.hp=Math.max(0,b.hp-hit);b.log.unshift(b.foe.name+' отвечает: −'+hit+' HP.');b.log=b.log.slice(0,14);
+   if(b.hp<=0){petEndBattle(p,false);petDraw();return}
+   b.turn++;save();petDraw()
+ }
+ function petRetreat(){let p=petData();if(p.battle?.status!=='active')return;if(!confirm('Вернуться домой? Все выученные слова, монеты и опыт сохранятся.'))return;petEndBattle(p,false,true);petDraw()}
+ function hpBar(h,m){return `<div class="pet-hp"><div><span>♥ HP</span><b>${h}/${m}</b></div><div class="pet-track"><span style="width:${Math.max(0,Math.min(100,100*h/m))}%"></span></div></div>`}
+ function foeArt(f){let safe=FOES.find(x=>x.name===f.name)||FOES[0];return `<div class="pet-foe" style="--foe:${safe.color}"><span>${safe.icon}</span><i></i><i></i></div>`}
+ function battleHtml(p){
+   let b=p.battle;
+   if(!b||b.status!=='active'){
+     let f=enemyFor(p),r=b?`<section class="pet-panel pet-battle-result"><span class="pet-kicker">${b.status==='won'?'ПОБЕДА':b.status==='retreated'?'ВОЗВРАЩЕНИЕ':'ПОПРОБУЙ СНОВА'}</span><h3>${b.status==='won'?'✦ Хранитель побеждён!':b.status==='retreated'?'Питомец вернулся домой':'Питомец отдохнёт и попробует снова'}</h3><p>Правильных ответов: ${b.correct}/${b.answered} · ${b.reward?'+ '+b.reward+' монет за победу':'Все учебные награды сохранены.'}</p></section>`:'';
+     return `${r}<section class="pet-panel"><div class="pet-kicker">ГЛАВА ${Math.floor(p.stage/FOES.length)+1} · СТРАЖ ${p.stage%FOES.length+1}/${FOES.length}</div><h3>Путешествие в Архив</h3><p>Пошаговое приключение. Каждая атака — проверка слова или грамматического правила твоего уровня ${courseLevel()}. После твоего ответа страж делает ход.</p><div class="pet-arena-preview">${foeArt(f)}<div><b>${ce(f.name)}</b><p>${ce(f.desc)}</p><span>♥ ${f.hp} HP · ✦ ${f.hit} ответный урон</span></div></div><p>Здоровье и сытость влияют на запас HP в начале боя. Настроение ≥80 даёт +1 к атаке. Бонус силы: +${petAttack(p)}.</p>${button('Начать пошаговый бой →','petStartBattle()',false,'pet-primary')}</section>`
+   }
+   return `<section class="pet-panel pet-battle"><div class="pet-line"><span class="pet-kicker">АРХИВ · ХОД ${b.turn}</span><span class="pet-chip">Задания ${courseLevel()}</span></div><div class="pet-arena"><div class="pet-fighter">${petFace(p,true)}<b>${ce(p.name)}</b>${hpBar(b.hp,b.maxHp)}</div><div class="pet-fighter foe">${foeArt(b.foe)}<b>${ce(b.foe.name)}</b>${hpBar(b.enemyHp,b.maxEnemy)}</div></div><div class="pet-line"><small>Верно ${b.correct}/${b.answered}</small><small>Защита: ${b.foe.hit} ответного урона</small></div></section>${b.question?questionHtml(b.question,SKILLS[b.skill].name+(SKILLS[b.skill].kind==='dual'?' · этап '+(b.sub+1)+'/2':'')):`<section class="pet-panel"><h3>Выбери способность</h3><p>Сначала ответь на английское задание. Только затем произойдёт действие.</p><div class="pet-action-grid">${Object.entries(SKILLS).filter(([k])=>p.skills[k]).map(([k,s])=>{let cool=k==='mend'&&b.lastMend&&b.turn-b.lastMend<3||k==='nova'&&b.lastNova&&b.turn-b.lastNova<3;return `<button class="pet-skill-action" onclick="petChooseSkill('${k}')" ${cool?'disabled':''}><span>${s.icon}</span><b>${ce(s.name)}</b><small>${s.kind==='grammar'?'Грамматика':s.kind==='listen'?'На слух':s.kind==='dual'?'Слово + правило':s.kind==='anagram'?'Анаграмма':'Лексика'}</small><strong>${cool?'Перезарядка':'✦ '+(s.damage+b.bonus)+(s.heal?' · ♥ '+s.heal:s.shield?' · ⬡ '+s.shield:'')}</strong></button>`}).join('')}</div></section>`}<section class="pet-panel"><div class="pet-line"><h3>Журнал боя</h3>${button('Вернуться домой','petRetreat()',false,'pet-small')}</div>${b.log.slice(0,6).map(x=>`<div class="pet-history">${ce(x)}</div>`).join('')}</section>`
+ }
+ function petDraw(){
+   let p=petSync(petData());if(!['room','study','shop','battle','skills'].includes(view))view='room';
+   el(`<div class="pet-shell">${petHeader(p)}${notice?`<div class="pet-notice" role="status">${ce(notice)}</div>`:''}${view==='room'?petRoom(p):view==='study'?studyHtml(p):view==='shop'?shopHtml(p):view==='skills'?skillsHtml(p):battleHtml(p)}</div>`);
+ }
+ const oldDraw=playDraw,oldRound=playRound,oldCourseCheck=courseCheckAnswer,oldLexAnswer=lexAnswerGame;
+ playDraw=function(){if(playSession?.kind==='petlab'){petDraw();return}oldDraw();if(playSession)return;const hero=document.querySelector('.game-hero');if(!hero)return;let p=petData(false);hero.insertAdjacentHTML('afterend',`<section class="card pet-entry"><div class="pet-entry-art">${petFace(p||freshPet(),true)}</div><div><span class="course-eyebrow">ПИТОМЕЦ · УЧЁБА · RPG</span><h2>Lumo — Хранитель слов</h2><p>Создай уютный дом, корми и развивай питомца за английский, открывай способности и проходи пошаговые бои.</p><button class="primary" onclick="petOpen()">${p?'Продолжить · LV '+petLevel(p):'Завести питомца'} →</button></div></section>`)};
+ playRound=function(){if(playSession?.kind==='petlab'){petDraw();return}oldRound()};
+ courseCheckAnswer=function(answer){
+   let quiz=courseQuiz,q=quiz?.items?.[quiz.index],can=!!(q&&!quiz.feedback);oldCourseCheck(answer);
+   let p=petData(false);if(!p||!can||quiz.feedback?.ok!==true)return;let l=courseLevel(),index=COURSE[l].grammar.find(x=>x.id===q.lesson.id)?.questions.indexOf(q.q);if(Number.isInteger(index)&&index>=0)petGrammarCredit(petSync(p),l,q.lesson.id,index)
+ };
+ lexAnswerGame=function(i){let q=lexQuestion,can=!!(q&&!q.feedback);oldLexAnswer(i);let p=petData(false);if(p&&can&&q.feedback?.ok===true&&q.word?.level===courseLevel())petWordCredit(petSync(p),courseLevel(),q.word.en)};
+ Object.assign(window,{petOpen,petExit,petView,petRename,petCare,petBuy,petLearnSkill,petStudy,petSelectRule,petSetDailyRule,petReady,petSpeak,petAnswer,petTile,petUntile,petClearTiles,petSubmitTiles,petContinue,petStartBattle,petChooseSkill,petRetreat});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',installPetLab,{once:true});else installPetLab();
