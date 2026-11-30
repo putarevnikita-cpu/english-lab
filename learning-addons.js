@@ -780,3 +780,4 @@ function petReviewEdit(i){let w=petReviewWord(i);if(w)lexOpenEditor(w.en)}
 
  Object.assign(window,{petOpen,petExit,petView,petChooseCat,petCollectionPage,petSubmitWriting,petRename,petCare,petBuy,petLearnSkill,petChooseLook,petLearnTalent,petStudy,petSelectRule,petSetDailyRule,petReady,petSpeak,petSpeakSlow,petSpeakExample,petReviewSpeak,petReviewEdit,petMarkDictionary,petAnswer,petTile,petUntile,petClearTiles,petSubmitTiles,petContinue,petStartBattle,petChooseSkill,petRetreat});
 }
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',installELV15,{once:true});document.addEventListener('DOMContentLoaded',installPetLab,{once:true})}else{installELV15();installPetLab()}
