@@ -14,7 +14,7 @@ function ELRUParts(w){
 }
 function ELRUShared(a,b){return a.some(x=>b.includes(x))}
 function ELRUCompatible(a,b){let p=ELRUParts(a),q=ELRUParts(b);return !p.size||!q.size||[...p].some(x=>q.has(x))}
-function ELRUWords(){return playWords().filter(w=>ELRUVariants(w.en).length&&ELRURuAliases(w.ru).length)}
+function ELRUWords(){return playWords(true).filter(w=>ELRUVariants(w.en).length&&ELRURuAliases(w.ru).length)}
 function ELRUPrepare(w,dict,deck){
  const target=ELRUVariants(w.en),keys=target.map(ELRUWordNorm),aliases=ELRURuAliases(w.ru),accepted=Object.create(null),related=new Set([...(w.related||[]),...(w.learningRelated||[])].map(ELRUWordNorm));
  for(const v of target)accepted[ELRUWordNorm(v)]={en:v,head:w.en,primary:true};
@@ -45,13 +45,16 @@ function ELRUStart(){
  // Vocabulary task: grammar selection is just the level, as in the other word games.
  if(playConfig.source==='grammar'){playConfig.source='level';playConfig.lesson='all'}
  const deck=ELRUWords();
- if(!deck.length){playNotice='В выбранном наборе нет слов с русским переводом. Выбери другой набор или добавь перевод к своим словам.';playDraw();return}
+ if(!deck.length){
+  playNotice=playConfig.source==='review'&&!playWords().length?'В этой папке пока нет слов, которые пора повторить.':'В выбранном наборе нет слов с русским переводом. Выбери другой набор или добавь перевод к своим словам.';
+  playDraw();return
+ }
  let dict=lexAll().filter(w=>ELRUVariants(w.en).length&&ELRURuAliases(w.ru).length);
- let items=playPickItems(deck.map(w=>({...w,word:w.en})),playConfig.count,true).map(w=>ELRUPrepare(w,dict,deck));
+ let items=ELRUPickItems(deck,playConfig.count);
  if(!items.length){playNotice='В выбранном наборе нет подходящих слов с переводом.';playDraw();return}
  let mode=playState().ruWordMode;
  if(!Object.hasOwn(ELRU_MODE_NAMES,mode))mode='type';
- playNotice='';playSession={kind:'ruword',items,index:0,correct:0,checked:0,manual:0,missed:[],finished:false,wordMode:mode};
+ playNotice='';playSession={kind:'ruword',items,deck,dictionary:dict,reviewing:playConfig.source==='review',index:0,correct:0,checked:0,manual:0,missed:[],finished:false,wordMode:mode};
  window.scrollTo?.(0,0);playRound()
 }
 function ELRUCurrent(){
@@ -84,6 +87,7 @@ function ELRUCheck(value){
  }
  let k=ELRUWordNorm(answer),hit=Object.hasOwn(q.accepted,k)?q.accepted[k]:null,ok=!!hit&&(mode!=='letters'||q.letterChosen.length===q.chars.length);
  q.feedback={ok,answer:String(answer).trim(),skipped:false,accepted:ok?hit:null,mode};
+ if(s.reviewing&&ok&&hit.primary)ELWordReviewAdvance(q.word);
  playRecord(true,ok,q);playRound()
 }
 function ELRUSkip(){
@@ -112,19 +116,39 @@ function ELRUSentenceCheck(){
  }
  let msg=document.getElementById('el-ruword-sentence-msg');if(msg){msg.textContent=q.sentenceMessage;msg.className=err?'bad':'good'}
 }
+function ELRUConfirmKnown(){
+ const current=ELRUCurrent();
+ if(!current?.q.feedback?.ok||current.s.reviewing)return;
+ const {q}=current,target=ELRUPracticeWord(q);
+ if(lexKnown(target))return;
+ ELRUSentenceCheck();
+ if(q.sentenceResult!==true){document.getElementById('el-ruword-sentence')?.focus();return}
+ const key=lexKey(target);
+ state.words[key]={...state.words[key],known:true,updated:new Date().toISOString()};
+ ELStudyTrack(target,'learned','Русский → English · Знаю',lexEntry(target).level);
+ playRound();
+}
 function ELRUPracticeHtml(s,q){
  let target=ELRUPracticeWord(q),w=lexEntry(target),examples=(w.examples?.length?w.examples:q.examples)||[],f=q.feedback;
  let examplesLabel=w.wnExamples?.length||w.wikExamples?.length?'Примеры из словаря':w.custom?'Примеры из моей карточки':'Учебные примеры';
- return '<div class="course-feedback" style="margin-top:16px"><div class="course-eyebrow">ДОПОЛНИТЕЛЬНАЯ ТРЕНИРОВКА</div><h3>Напиши предложение со словом <span lang="en">'+ce(target)+'</span></h3><p><small>Необязательно. Это личная тренировка: предложение не отправляется в ChatGPT и не влияет на оценку перевода.</small></p><label for="el-ruword-sentence">Твоё предложение (EN)</label><textarea id="el-ruword-sentence" rows="3" maxlength="1800" lang="en" placeholder="Write your own sentence…" oninput="ELRUSentenceInput(this.value)">'+ce(q.sentence||'')+'</textarea><p class="'+(q.sentenceResult===true?'good':q.sentenceResult===false?'bad':'')+'" id="el-ruword-sentence-msg" role="status" aria-live="polite">'+ce(q.sentenceMessage||'')+'</p><button onclick="ELRUSentenceCheck()">Проверить наличие слова</button>'+(examples.length?'<details style="margin-top:12px"><summary>'+examplesLabel+' · для сравнения</summary>'+examples.slice(0,3).map(e=>'<p lang="en">'+ce(e)+'</p>').join('')+'</details>':'')+'<div class="course-row" style="margin-top:14px"><button class="primary" onclick="playNext()">'+(s.index+1===s.items.length?'Результат':'Следующее слово →')+'</button></div></div>'
+ const mark=f.ok&&!s.reviewing&&!lexKnown(target);
+ const status=s.reviewing?ELWordReviewBadge(q.word):ELWordReviewBadge(target);
+ return '<div class="course-feedback" style="margin-top:16px"><div class="course-eyebrow">ДОПОЛНИТЕЛЬНАЯ ТРЕНИРОВКА</div><h3>Напиши предложение со словом <span lang="en">'+ce(target)+'</span></h3><p><small>Тренировка остаётся в приложении.'+(mark?' Для отметки «Знаю» составь предложение с этим словом.':'')+'</small></p><label for="el-ruword-sentence">Твоё предложение (EN)</label><textarea id="el-ruword-sentence" rows="3" maxlength="1800" lang="en" placeholder="Write your own sentence…" oninput="ELRUSentenceInput(this.value)">'+ce(q.sentence||'')+'</textarea><p class="'+(q.sentenceResult===true?'good':q.sentenceResult===false?'bad':'')+'" id="el-ruword-sentence-msg" role="status" aria-live="polite">'+ce(q.sentenceMessage||'')+'</p><div class="course-row"><button onclick="ELRUSentenceCheck()">Проверить наличие слова</button>'+(mark?'<button onclick="ELRUConfirmKnown()">Знаю · поставить в повторение</button>':'')+'</div>'+(status||'')+(examples.length?'<details style="margin-top:12px"><summary>'+examplesLabel+' · для сравнения</summary>'+examples.slice(0,3).map(e=>'<p lang="en">'+ce(e)+'</p>').join('')+'</details>':'')+'<div class="course-row" style="margin-top:14px"><button class="primary" onclick="playNext()">'+(s.index+1===s.items.length?'Результат':'Следующее слово →')+'</button></div></div>'
 }
 function ELRUFeedbackHtml(s,q){
  let f=q.feedback;
+ const reviewMessage=s.reviewing&&f.ok&&!f.accepted?.primary?'<p><small>Интервал меняется после ответа словом из карточки.</small></p>':'';
  let label=f.skipped?'Пропущено':f.ok?(f.accepted?.primary?'✓ Верно!':'✓ Подходит по словарю'):'Не совпадает с переводом в словаре';
- return '<div class="course-feedback '+(f.ok?'game-feedback-good':'game-feedback-bad')+'"><b class="'+(f.ok?'good':'bad')+'">'+label+'</b>'+(f.answer?'<p>Твой ответ: <b lang="en">'+ce(f.answer)+'</b></p>':'')+'<p>Слово в карточке: <b lang="en">'+ce(q.en)+'</b></p>'+(f.ok&&!f.accepted?.primary?'<p><small>Твой вариант также соответствует русскому переводу в базе.</small></p>':'')+'<p><small>'+ce(q.ru)+'</small></p><div class="course-row"><button onclick="ELRUSpeak()">🔊 Произнести слово</button><button onclick="playSaveTarget()">＋ В мои слова</button></div><small>Проверка по словарю. Возможны и другие правильные переводы, которых нет в базе.</small></div>'+ELRUPracticeHtml(s,q)
+ return '<div class="course-feedback '+(f.ok?'game-feedback-good':'game-feedback-bad')+'"><b class="'+(f.ok?'good':'bad')+'">'+label+'</b>'+(f.answer?'<p>Твой ответ: <b lang="en">'+ce(f.answer)+'</b></p>':'')+'<p>Слово в карточке: <b lang="en">'+ce(q.en)+'</b></p>'+(f.ok&&!f.accepted?.primary?'<p><small>Твой вариант также соответствует русскому переводу в базе.</small></p>':'')+'<p><small>'+ce(q.ru)+'</small></p>'+reviewMessage+'<div class="course-row"><button onclick="ELRUSpeak()">🔊 Произнести слово</button><button onclick="playSaveTarget()">＋ В мои слова</button></div><small>Проверка по словарю. Возможны и другие правильные переводы, которых нет в базе.</small></div>'+ELRUPracticeHtml(s,q)
 }
 function ELRUSpeak(){let x=ELRUCurrent();if(x?.q.feedback)speak(ELRUVariants(ELRUPracticeWord(x.q))[0]||x.q.en)}
 function ELRURound(s){
  let q=playItem();if(!q){playFinish();return}
+ if(!q.options){
+  q=ELRUPrepare(q,s.dictionary,s.deck);
+  s.items[s.index]=q;
+  ELRURecordShown(q.word);
+ }
  let mode=ELRUMode(),f=q.feedback,part=typeof ELPosLabels==='function'?ELPosLabels(q):'',modes=Object.entries(ELRU_MODE_NAMES).map(([k,name])=>'<button class="'+(mode===k?'active':'')+'" aria-pressed="'+(mode===k)+'" onclick="ELRUSetMode(\''+k+'\')" '+(f||k==='letters'&&!q.lettersSupported||k==='choice'&&q.options.length<2?'disabled':'')+'>'+name+'</button>').join('');
  let inputs='';
  if(mode==='type')inputs='<form id="el-ruword-form" onsubmit="event.preventDefault();ELRUCheck()"><label for="el-ruword-answer">Английское слово или выражение</label><input id="el-ruword-answer" type="text" lang="en" maxlength="140" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the English word…" value="'+ce(q.input||'')+'" oninput="ELRUInput(this.value)" '+(f?'disabled':'')+'>'+(f?'':'<p><button type="submit" class="primary">Проверить слово</button></p>')+'</form>';
