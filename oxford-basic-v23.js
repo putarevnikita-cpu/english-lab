@@ -1073,12 +1073,15 @@ function oxfordBasicUnit(id) {
   return Number.isInteger(id) ? OXFORD_BASIC_UNITS[id - 1] : undefined;
 }
 
+function oxfordPlainRecord(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
 function oxfordBasicState() {
-  const validObject = value => value && typeof value === 'object' && !Array.isArray(value);
-  if (!validObject(state.oxfordBasic)) state.oxfordBasic = { last: 1, read: {} };
+  if (!oxfordPlainRecord(state.oxfordBasic)) state.oxfordBasic = { last: 1, read: {} };
   const course = state.oxfordBasic;
   if (!oxfordBasicUnit(course.last)) course.last = 1;
-  if (!validObject(course.read)) course.read = {};
+  if (!oxfordPlainRecord(course.read)) course.read = {};
   return course;
 }
 
@@ -1151,6 +1154,8 @@ function oxfordBasicArticle(course) {
     '<h2 id="oxford-rule-title" tabindex="-1">' + ce(unit.title) + '</h2>' +
     '<div class="grammar-block grammar-form"><h3>Правило</h3><p>' + ce(unit.rule) + '</p></div>' +
     '<div class="grammar-block"><h3>Примеры с переводом</h3><div class="grammar-examples">' + samples + '</div></div>' +
+    '<section class="oxford-exercise-panel" id="oxford-exercise-panel">' +
+    oxfordExercisesForUnit(unit.id) + '</section>' +
     '<div class="course-row oxford-unit-actions">' +
     (unit.id > 1 ? '<button type="button" onclick="oxfordBasicOpen(' + (unit.id - 1) + ',true)">← Предыдущая</button>' : '') +
     '<button type="button" id="oxford-read" class="' + (completed ? 'active' : '') + '" aria-pressed="' +
@@ -1163,8 +1168,7 @@ function oxfordBasicHtml() {
   const course = oxfordBasicState();
   return '<section class="card oxford-header"><h2>Oxford Practice Grammar Basic</h2>' +
     '<p>Темы идут в порядке издания Oxford University Press 2019 года. Русские объяснения и английские примеры подготовлены для English Lab.</p>' +
-    '<p><small>Номера страниц относятся к этому изданию.</small> <a href="https://www.oup.es/wp-content/uploads/2024/07/OxfPraticeGrammar-Basic-lesson.pdf" ' +
-    'target="_blank" rel="noopener noreferrer">Официальный образец Oxford</a></p>' +
+    oxfordImportHtml() +
     '<p id="oxford-progress" role="status">' + oxfordBasicProgress(course) + '</p>' +
     '<div class="oxford-toolbar"><label for="oxford-group">Раздел' +
     '<select id="oxford-group" onchange="oxfordBasicOpenGroup(Number(this.value))">' + oxfordBasicGroupOptions(course.last) + '</select></label>' +

@@ -5,3 +5,22 @@
 .course-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}.course-tabs button{font-size:.85rem;padding:12px 5px}.cheat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cheat-card{margin:0;padding:15px;display:flex;flex-direction:column;gap:8px;border:1px solid #dce4fa}.cheat-card .course-eyebrow{margin:0;font-size:.69rem;line-height:1.4}.cheat-formula{background:#263b85;color:#fff;font-size:1.04rem;font-weight:750;line-height:1.45;padding:12px;border-radius:10px;overflow-wrap:anywhere}.cheat-card p{font-size:.85rem;line-height:1.5;margin:0}.cheat-example{padding:10px;border-radius:9px;background:#f0f5ff;color:#2d4d89;line-height:1.5;font-size:.82rem}.cheat-warning{background:#fff4d7;color:#885d16;padding:9px;border-radius:9px;font-size:.76rem;line-height:1.45}.cheat-card>button{font-size:.78rem;align-self:flex-start;margin-top:auto}.study-abbr{font-size:.82rem;margin:12px 0}
 .auto-shell .auto-unit.machine{background:linear-gradient(145deg,#365e70,#253b50);border-color:#89d2e6a0}.auto-shell .auto-unit.moon{background:linear-gradient(145deg,#5e5082,#37324d);border-color:#b9a6ed91}.auto-shell .auto-unit.flame{background:linear-gradient(145deg,#805353,#492d40);border-color:#f7c08891}.arena-perks{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0}.arena-perks small{padding:5px 8px;background:#375664;border:1px solid #80bcb9;border-radius:7px;color:#e3faef!important;font-size:.69rem}.arena-spell-panel{background:linear-gradient(145deg,#3c3057,#1e2b44);border-color:#b29dde80}.arena-spell-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}.auto-shell .arena-spell{display:flex;flex-direction:column;text-align:left;align-items:flex-start;gap:5px;min-width:0;padding:12px;background:linear-gradient(145deg,#50477c,#2b3555);border:1px solid #bdade985}.auto-shell .arena-spell.word{background:linear-gradient(145deg,#3d655c,#284b52);border-color:#a7e2c494}.arena-spell-icon{color:#ffe4b6;font-size:1.8rem;line-height:1.2}.arena-spell-meta{font-size:.62rem;letter-spacing:.08em;color:#efd9b4;font-weight:850}.arena-spell b{font-size:.95rem}.arena-spell small{font-size:.7rem}.arena-spell p{font-size:.78rem!important;line-height:1.4!important;margin:4px 0 6px!important;flex:1}.arena-spell-result{background:#ebf6ee;border:1px solid #b9e0ca;border-radius:10px;padding:10px 12px;margin:10px 0;color:#216345}.arena-spell-result p{margin:4px 0!important}
 @media(max-width:570px){.study-hero h2{font-size:1.5rem}.study-stats>div{padding:9px}.study-stats small{font-size:.64rem}.phon-chart.cons{grid-template-columns:repeat(4,minmax(0,1fr))}.phon-chart button{padding:11px 3px}.phon-chart b{font-size:1.38rem}.phon-examples{grid-template-columns:1fr}.course-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.course-tabs button{font-size:.77rem}.cheat-grid{grid-template-columns:1fr}.arena-spell-grid{gap:6px}.auto-shell .arena-spell{padding:9px}.arena-spell b{font-size:.84rem}.arena-spell-meta{font-size:.55rem}.arena-spell p{font-size:.72rem!important}}
+
+.oxford-import{padding:12px 0}
+.oxford-import label{display:block;font-weight:650;margin-bottom:6px}
+.oxford-import input{max-width:100%}
+.oxford-import p,.oxford-exercise-note,.oxford-exercise h4 small{color:#4d5a80;font-size:.88rem}
+.oxford-exercise-panel{margin-top:24px}
+.oxford-exercise{padding:16px 0;border-top:1px solid #dfe4f1}
+.oxford-exercise h4{margin:0 0 8px}
+.oxford-exercise h4 small{margin-left:6px;font-weight:400}
+.oxford-prompt,.oxford-context{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+.oxford-context{background:#f1f4fb;padding:12px;border-radius:8px;margin:10px 0}
+.oxford-items{list-style:none;padding:0;display:grid;gap:12px}
+.oxford-items li{display:grid;grid-template-columns:2.5rem minmax(0,1fr);align-items:baseline}
+.oxford-item-number{font-weight:650;color:#354575;overflow-wrap:anywhere}
+.oxford-items input{width:clamp(5rem,25vw,10rem);max-width:100%;margin:2px 3px;padding:5px 8px}
+.oxford-items textarea{display:block;width:100%;box-sizing:border-box;margin-top:5px;resize:vertical}
+.oxford-items input[aria-invalid="true"],.oxford-items textarea[aria-invalid="true"]{border-color:#a32938}
+.oxford-feedback,.oxford-score{font-size:.9rem;color:#354575}
+.oxford-feedback:not(:empty){margin-top:5px}
